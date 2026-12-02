@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Job Seeker Dashboard</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="navbar"><a class="brand" href="index.html"><span class="logo">H</span> HireMatch <b>AI</b></a><nav><a href="index.html">Home</a><a href="recruiter.html">Recruiter</a><a class="active" href="jobseeker.html">Job Seeker</a></nav><a class="login-btn" href="login.html">Login</a></header>
+<main class="container"><div class="title-row"><div><span class="eyebrow">JOB SEEKER PORTAL</span><h1>Good evening, Rahul</h1><p>Find relevant opportunities and understand what skills to improve.</p></div><a class="btn primary" href="skill-gap.html">View Skill Gap</a></div>
+<div class="stats"><div><span>Resume Score</span><strong>84%</strong><small>Good profile</small></div><div><span>Jobs Matched</span><strong>18</strong><small>This month</small></div><div><span>Skills Matched</span><strong>12/15</strong><small>Required skills</small></div><div><span>Profile Views</span><strong>32</strong><small>Last 30 days</small></div></div>
+
+<section class="panel jobs">
+  <h2>Find Your Job Matches</h2>
+
+  <div class="match-input">
+    <label for="candidateSkills">Your Skills (comma-separated)</label>
+    <input
+      type="text"
+      id="candidateSkills"
+      placeholder="Example: Python, SQL, HTML, CSS"
+    />
+
+    <label for="candidateProfile">About Your Profile</label>
+    <textarea
+      id="candidateProfile"
+      rows="4"
+      placeholder="Describe your education, experience, and career interests..."
+    ></textarea>
+
+    <button class="btn primary" onclick="findMatches()">
+      Find Matches
+    </button>
+  </div>
+
+  <p id="matchStatus"></p>
+
+  <div id="jobRecommendations"></div>
+</section>
+
+</main><script src="js/main.js"></script></body></html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Create Job</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="navbar"><a class="brand" href="index.html"><span class="logo">H</span> HireMatch <b>AI</b></a><nav><a href="index.html">Home</a><a class="active" href="recruiter.html">Recruiter</a><a href="jobseeker.html">Job Seeker</a></nav><a class="login-btn" href="login.html">Login</a></header>
+<main class="container form-page"><span class="eyebrow">STEP 1</span><h1>Create Job</h1><p>Enter the job description for AI requirement analysis.</p>
+<form onsubmit="saveJob(event)">
+<label>Job Title<input id="jobTitle" required placeholder="e.g. Software Developer"></label>
+<div class="form-grid"><label>Experience<select id="jobExperience">
+  <option>0–2 years</option>
+  <option>2–5 years</option>
+  <option>5+ years</option>
+</select></label><label>Education<select id="jobEducation">
+  <option>Any relevant degree</option>
+  <option>B.E. / B.Tech</option>
+  <option>M.E. / M.Tech</option>
+</select></label></div>
+<label>Required Skills<input id="jobSkills" placeholder="Python, React, SQL, Machine Learning"></label>
+<label>Job Description<textarea id="jobDescription" rows="9" required placeholder="Paste the complete job description here..."></textarea></label>
+<div class="right"><a class="btn secondary" href="recruiter.html">Cancel</a><button class="btn primary">Analyze Job →</button></div>
+</form></main><script src="js/main.js"></script></body></html>

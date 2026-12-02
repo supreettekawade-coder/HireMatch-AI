@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Upload Resumes</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="navbar"><a class="brand" href="index.html"><span class="logo">H</span> HireMatch <b>AI</b></a><nav><a href="index.html">Home</a><a class="active" href="recruiter.html">Recruiter</a><a href="jobseeker.html">Job Seeker</a></nav><a class="login-btn" href="login.html">Login</a></header>
+<main class="container form-page"><span class="eyebrow">STEP 2</span><h1>Upload Candidate Resumes</h1><p>Upload PDF resumes for screening.</p>
+<label class="dropzone"><input id="resumeFiles" type="file" accept=".pdf" multiple onchange="showFiles()"><span class="upload-icon">↑</span><h2>Drop PDF resumes here</h2><p>or click to browse files</p><small>PDF files only</small></label>
+<div id="fileList" class="file-list"></div>
+<div class="right"><a class="btn secondary" href="recruiter.html">Back</a><button class="btn primary" onclick="screenCandidates()">Screen Candidates →</button></div>
+</main><script src="js/main.js"></script></body></html>

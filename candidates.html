@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Candidate Ranking</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="brand" href="index.html">
+        <span class="logo">H</span> HireMatch <b>AI</b>
+    </a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a class="active" href="recruiter.html">Recruiter</a>
+        <a href="jobseeker.html">Job Seeker</a>
+    </nav>
+    <a class="login-btn" href="login.html">Login</a>
+</header>
+
+<main class="container">
+    <div class="title-row">
+        <div>
+            <span class="eyebrow">AI SCREENING RESULTS</span>
+            <h1>Candidate Ranking</h1>
+            <p id="rankingSubtitle">Loading screening results...</p>
+        </div>
+
+        <button class="btn secondary" onclick="exportResults()">
+            Export Results
+        </button>
+    </div>
+
+    <div class="notice">
+        Scores are relevance indexes for human review, not hiring probabilities.
+    </div>
+
+    <div class="table">
+        <div class="thead">
+            <span>Candidate</span>
+            <span>Skills</span>
+            <span>Semantic</span>
+            <span>Experience</span>
+            <span>Projects</span>
+            <span>Match</span>
+            <span></span>
+        </div>
+
+        <div id="candidateRows"></div>
+    </div>
+</main>
+
+<script>
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+        return entities[char];
+    });
+}
+
+function renderCandidates() {
+    const candidates = JSON.parse(
+        localStorage.getItem("recruiterCandidates") || "[]"
+    );
+
+    const jobTitle = localStorage.getItem("screenedJobTitle") || "Job";
+    const rows = document.getElementById("candidateRows");
+    const subtitle = document.getElementById("rankingSubtitle");
+
+    subtitle.textContent =
+        `${jobTitle} · ${candidates.length} resumes analyzed`;
+
+    if (candidates.length === 0) {
+        rows.innerHTML = `
+            <div class="trow">
+                <span>No screening results found.</span>
+            </div>
+        `;
+        return;
+    }
+
+    rows.innerHTML = candidates.map((candidate, index) => {
+        const fileName = candidate.file_name || "Unknown resume";
+        const initial = fileName.charAt(0).toUpperCase();
+
+        if (candidate.error) {
+            return `
+                <div class="trow">
+                    <span class="person">
+                        <i>${escapeHTML(initial)}</i>
+                        <b>
+                            ${escapeHTML(fileName)}
+                            <small>${escapeHTML(candidate.error)}</small>
+                        </b>
+                    </span>
+                    <span>—</span>
+                    <span>—</span>
+                    <span>—</span>
+                    <span>—</span>
+                    <strong>—</strong>
+                    <span>Unavailable</span>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="trow">
+                <span class="person">
+                    <i>${escapeHTML(initial)}</i>
+                    <b>
+                        ${escapeHTML(fileName)}
+                        <small>
+                            Skills: ${escapeHTML(
+                                (candidate.matching_skills || []).join(", ") || "None detected"
+                            )}
+                        </small>
+                    </b>
+                </span>
+
+                <span>${Number(candidate.match_percentage || 0).toFixed(1)}%</span>
+                <span>${Number(candidate.text_similarity || 0).toFixed(1)}%</span>
+                <span>—</span>
+                <span>—</span>
+                <strong>${Number(candidate.combined_score || 0).toFixed(1)}%</strong>
+
+                <a href="candidate.html"
+                   onclick="selectCandidate(${index})">
+                   View →
+                </a>
+            </div>
+        `;
+    }).join("");
+}
+
+function selectCandidate(index) {
+    const candidates = JSON.parse(
+        localStorage.getItem("recruiterCandidates") || "[]"
+    );
+
+    localStorage.setItem(
+        "selectedRecruiterCandidate",
+        JSON.stringify(candidates[index])
+    );
+}
+
+function exportResults() {
+    const candidates = JSON.parse(
+        localStorage.getItem("recruiterCandidates") || "[]"
+    );
+
+    if (candidates.length === 0) {
+        alert("No screening results available to export.");
+        return;
+    }
+
+    const headers = [
+        "Resume",
+        "Skills Match",
+        "Semantic Similarity",
+        "Combined Score",
+        "Matching Skills",
+        "Missing Skills",
+        "Error"
+    ];
+
+    const csvRows = candidates.map(candidate => [
+        candidate.file_name || "",
+        candidate.match_percentage ?? "",
+        candidate.text_similarity ?? "",
+        candidate.combined_score ?? "",
+        (candidate.matching_skills || []).join("; "),
+        (candidate.missing_skills || []).join("; "),
+        candidate.error || ""
+    ]);
+
+    const csv = [headers, ...csvRows]
+        .map(row => row.map(value =>
+            '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(","))
+        .join("\n");
+
+    const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "HireMatch_screening_results.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+renderCandidates();
+</script>
+
+</body>
+</html>

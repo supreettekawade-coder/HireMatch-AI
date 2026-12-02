@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Skill Gap</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="navbar"><a class="brand" href="index.html"><span class="logo">H</span> HireMatch <b>AI</b></a><nav><a href="index.html">Home</a><a href="recruiter.html">Recruiter</a><a class="active" href="jobseeker.html">Job Seeker</a></nav><a class="login-btn" href="login.html">Login</a></header>
+<main class="container"><div class="title-row"><div><span class="eyebrow">PROFILE IMPROVEMENT</span><h1>Your Skill Gap</h1><p>Select a job to view your skill gap:</p>
+
+<select id="jobSelect" onchange="showSkillGap()">
+  <option value="">Select a job</option>
+</select>
+
+<p id="skillGapStatus"></p></div><a class="btn secondary" href="jobseeker.html">Back to Dashboard</a></div>
+<div class="two-panels"><section class="panel"><h2>Skill Comparison</h2><div class="skill"><b class="yes">✓</b><strong>Python</strong><span>Matched</span></div><div class="skill"><b class="yes">✓</b><strong>SQL</strong><span>Matched</span></div><div class="skill"><b class="yes">✓</b><strong>Machine Learning</strong><span>Matched</span></div><div class="skill"><b class="yes">✓</b><strong>React</strong><span>Matched</span></div><div class="skill"><b class="no">!</b><strong>TensorFlow</strong><span class="missing">Needs improvement</span></div><div class="skill"><b class="no">!</b><strong>Docker</strong><span class="missing">Needs improvement</span></div><div class="skill"><b class="no">!</b><strong>Kubernetes</strong><span class="missing">Needs improvement</span></div></section>
+<section class="panel recommendations">
+  <h2>Recommended Actions</h2>
+  <ol id="recommendedActions">
+    <li>Select a job to see recommended actions.</li>
+  </ol>
+</section></div>
+</main><script src="js/main.js"></script></body></html>

@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Candidate Analysis</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="brand" href="index.html">
+        <span class="logo">H</span> HireMatch <b>AI</b>
+    </a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a class="active" href="recruiter.html">Recruiter</a>
+        <a href="jobseeker.html">Job Seeker</a>
+    </nav>
+    <a class="login-btn" href="login.html">Login</a>
+</header>
+
+<main class="container">
+    <a class="back" href="candidates.html">← Back to rankings</a>
+
+    <section class="profile">
+        <span class="big-avatar" id="candidateAvatar">R</span>
+
+        <div>
+            <span class="eyebrow">CANDIDATE ANALYSIS</span>
+            <h1 id="candidateName">Loading candidate...</h1>
+            <p id="candidateSubtitle">Resume screening details</p>
+        </div>
+
+        <div class="big-score">
+            <strong id="candidateScore">—</strong>
+            <small>Match Score</small>
+        </div>
+    </section>
+
+    <div class="two-panels">
+        <section class="panel">
+            <h2>Match Breakdown</h2>
+
+            <div class="metric">
+                Skills <b id="skillsScore">—</b>
+                <i><em id="skillsBar" style="width:0%"></em></i>
+            </div>
+
+            <div class="metric">
+                Semantic Relevance <b id="semanticScore">—</b>
+                <i><em id="semanticBar" style="width:0%"></em></i>
+            </div>
+
+            <div class="metric">
+                Experience <b>Not available</b>
+                <i><em style="width:0%"></em></i>
+            </div>
+
+            <div class="metric">
+                Projects <b>Not available</b>
+                <i><em style="width:0%"></em></i>
+            </div>
+
+            <div class="metric">
+                Education <b>Not available</b>
+                <i><em style="width:0%"></em></i>
+            </div>
+        </section>
+
+        <section class="panel evidence">
+            <h2>Evidence</h2>
+
+            <h3 class="green">✓ Matching Requirements</h3>
+            <p id="matchingSkills"></p>
+
+            <h3 class="orange">! Missing Requirements</h3>
+            <p id="missingSkills"></p>
+        </section>
+    </div>
+
+    <section class="panel explanation">
+        <h2>Why this candidate matches</h2>
+        <p id="candidateExplanation">
+            Screening explanation will appear here.
+        </p>
+    </section>
+</main>
+
+<script>
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+        return entities[char];
+    });
+}
+
+function displaySkills(elementId, skills, emptyMessage) {
+    const element = document.getElementById(elementId);
+
+    if (!skills || skills.length === 0) {
+        element.textContent = emptyMessage;
+        return;
+    }
+
+    element.innerHTML = skills.map(skill =>
+        `<span>${escapeHTML(skill)}</span>`
+    ).join("");
+}
+
+function setMetric(scoreId, barId, value) {
+    const scoreElement = document.getElementById(scoreId);
+    const barElement = document.getElementById(barId);
+
+    if (value === undefined || value === null || value === "") {
+        scoreElement.textContent = "—";
+        barElement.style.width = "0%";
+        return;
+    }
+
+    const score = Math.max(0, Math.min(100, Number(value)));
+
+    scoreElement.textContent = `${score.toFixed(1)}%`;
+    barElement.style.width = `${score}%`;
+}
+
+function renderCandidate() {
+    const candidate = JSON.parse(
+        localStorage.getItem("selectedRecruiterCandidate") || "null"
+    );
+
+    const jobTitle = localStorage.getItem("screenedJobTitle") || "Job";
+
+    if (!candidate) {
+        document.getElementById("candidateName").textContent =
+            "No candidate selected";
+
+        document.getElementById("candidateSubtitle").textContent =
+            "Return to the rankings page and select a candidate.";
+
+        document.getElementById("candidateExplanation").textContent =
+            "No screening information is currently available.";
+
+        return;
+    }
+
+    const fileName = candidate.file_name || "Unknown resume";
+    const initial = fileName.charAt(0).toUpperCase();
+
+    document.getElementById("candidateAvatar").textContent = initial;
+    document.getElementById("candidateName").textContent = fileName;
+    document.getElementById("candidateSubtitle").textContent =
+        `${jobTitle} · Uploaded resume`;
+
+    if (candidate.error) {
+        document.getElementById("candidateScore").textContent = "—";
+        document.getElementById("candidateExplanation").textContent =
+            `This resume could not be screened: ${candidate.error}`;
+
+        displaySkills("matchingSkills", [], "No matching skills available.");
+        displaySkills("missingSkills", [], "No missing skills available.");
+        return;
+    }
+
+    const combinedScore = Number(candidate.combined_score || 0);
+
+    document.getElementById("candidateScore").textContent =
+        `${combinedScore.toFixed(1)}%`;
+
+    setMetric("skillsScore", "skillsBar", candidate.match_percentage);
+    setMetric("semanticScore", "semanticBar", candidate.text_similarity);
+
+    displaySkills(
+        "matchingSkills",
+        candidate.matching_skills || [],
+        "No matching skills detected."
+    );
+
+    displaySkills(
+        "missingSkills",
+        candidate.missing_skills || [],
+        "No missing required skills."
+    );
+
+    document.getElementById("candidateExplanation").textContent =
+        `The resume was screened for the ${jobTitle} role. ` +
+        `Its skill match score is ${Number(candidate.match_percentage || 0).toFixed(1)}%, ` +
+        `semantic similarity is ${Number(candidate.text_similarity || 0).toFixed(1)}%, ` +
+        `and combined relevance score is ${combinedScore.toFixed(1)}%. ` +
+        `These scores support human review and are not hiring probabilities.`;
+}
+
+renderCandidate();
+</script>
+
+</body>
+</html>
